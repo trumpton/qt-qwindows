@@ -1,0 +1,6 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<!-- Resource name openglblacklists (Q_INIT_RESOURCE(openglblacklists) in qwindowsintegration.cpp) -->
+<qresource prefix="/qt-project.org/windows/openglblacklists">
+    <file alias="default.json">src/openglblacklists/default.json</file>
+</qresource>
+</RCC>

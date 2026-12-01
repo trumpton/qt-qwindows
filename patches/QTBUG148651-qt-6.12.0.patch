@@ -1,0 +1,27 @@
+--- a/qtbase/src/plugins/platforms/windows/uiautomation/qwindowsuiatextrangeprovider.cpp
++++ b/qtbase/src/plugins/platforms/windows/uiautomation/qwindowsuiatextrangeprovider.cpp
+@@ -107,6 +107,24 @@
+         if (unit == TextUnit_Character) {
+             m_startOffset = qBound(0, m_startOffset, len - 1);
+             m_endOffset = m_startOffset + 1;
++        } else if (unit == TextUnit_Line && accessible->object()
++                   && accessible->object()->property("QTBUG148651Fix").toBool()) {
++            // QTBUG-148651: a line is the text from after the previous line break, up to and including its own
++            // line break.  The loops below treat a blank line's break as part of the line before it, and find the
++            // start of the line before a blank line.  Only objects with the QTBUG148651Fix property use this code.
++            // An offset equal to len is the position after the last character: after a final line break it is the
++            // empty line that follows it, and the backward scan below stops there at once.  Empty text gives 0 to 0.
++            QString text = textInterface->text(0, len);
++            int s = (m_startOffset >= 0 && m_startOffset <= len) ? m_startOffset : (len > 0 ? len - 1 : 0);
++            while (s > 0 && text[s - 1] != QLatin1Char('\n'))
++                --s;
++            int e = s;
++            while (e < len && text[e] != QLatin1Char('\n'))
++                ++e;
++            if (e < len)
++                ++e;
++            m_startOffset = s;
++            m_endOffset = e;
+         } else {
+             QString text = textInterface->text(0, len);
+             const int start = m_startOffset >= 0 && m_startOffset < len
