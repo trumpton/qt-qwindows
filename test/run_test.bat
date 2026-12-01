@@ -9,6 +9,7 @@ rem                         test\logs\cdb-<time>.txt     the debugger log: each 
 rem                                                      (ExpandToEnclosingUnit) with its TextUnit and stack, and any crash
 rem   run_test --window   runs the window under cdb, for testing by hand (NVDA, Accessibility Insights).  Close it to finish.
 rem
+rem cdb stops at the start of the program, so the breakpoints in probe.cdb are set before it runs (no -g).
 rem Run build_test.bat first.  cdb.exe comes with the Debugging Tools for Windows (part of the Windows SDK).
 rem
 
@@ -42,7 +43,7 @@ if /i "%~1"=="--window" goto window
 
 echo Running the probe under cdb...
 echo.
-"%CDB%" -g -logo "%CDBLOG%" -cf "%HERE%\probe.cdb" "%EXE%" --probe "%PROBELOG%"
+"%CDB%" -logo "%CDBLOG%" -cf "%HERE%\probe.cdb" "%EXE%" --probe "%PROBELOG%"
 
 echo.
 echo ==== Results
@@ -59,7 +60,7 @@ exit /b 0
 
 :window
 echo Running the window under cdb - close it to finish.
-"%CDB%" -g -logo "%CDBLOG%" -cf "%HERE%\probe.cdb" "%EXE%"
+"%CDB%" -logo "%CDBLOG%" -cf "%HERE%\probe.cdb" "%EXE%"
 echo.
 echo Debugger log: %CDBLOG%
 exit /b 0

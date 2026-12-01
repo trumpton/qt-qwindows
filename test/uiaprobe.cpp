@@ -41,22 +41,38 @@ bool uiaCaretLine(QWidget *textBox, QString *line, QString *error)
     hr = uia.p->ElementFromHandle(reinterpret_cast<HWND>(textBox->window()->winId()), &window.p);
     if (FAILED(hr) || !window.p) { *error = hresultError("ElementFromHandle", hr); return false; }
 
-    VARIANT editType;
-    VariantInit(&editType);
-    editType.vt = VT_I4;
-    editType.lVal = UIA_EditControlTypeId;
-    ComPtr<IUIAutomationCondition> editCondition;
-    hr = uia.p->CreatePropertyCondition(UIA_ControlTypePropertyId, editType, &editCondition.p);
-    if (FAILED(hr) || !editCondition.p) { *error = hresultError("CreatePropertyCondition", hr); return false; }
+    // the text box is the first element in the window that has a text pattern.  (Qt does not always give a text box
+    // the Edit control type, so the control type is not used to find it.)
+    ComPtr<IUIAutomationCondition> anything;
+    hr = uia.p->CreateTrueCondition(&anything.p);
+    if (FAILED(hr) || !anything.p) { *error = hresultError("CreateTrueCondition", hr); return false; }
+
+    ComPtr<IUIAutomationElementArray> elements;
+    hr = window.p->FindAll(TreeScope_Descendants, anything.p, &elements.p);
+    if (FAILED(hr) || !elements.p) { *error = hresultError("FindAll", hr); return false; }
+    int count = 0;
+    elements.p->get_Length(&count);
 
     ComPtr<IUIAutomationElement> edit;
-    hr = window.p->FindFirst(TreeScope_Descendants, editCondition.p, &edit.p);
-    if (FAILED(hr) || !edit.p) { *error = QStringLiteral("no edit control was found in the window"); return false; }
-
     ComPtr<IUIAutomationTextPattern> pattern;
-    hr = edit.p->GetCurrentPatternAs(UIA_TextPatternId, IID_IUIAutomationTextPattern,
-                                     reinterpret_cast<void **>(&pattern.p));
-    if (FAILED(hr) || !pattern.p) { *error = hresultError("GetCurrentPatternAs(TextPattern)", hr); return false; }
+    for (int i = 0; i < count && !pattern.p; ++i) {
+        ComPtr<IUIAutomationElement> element;
+        if (FAILED(elements.p->GetElement(i, &element.p)) || !element.p)
+            continue;
+        ComPtr<IUIAutomationTextPattern> candidate;
+        const HRESULT found = element.p->GetCurrentPatternAs(UIA_TextPatternId, IID_IUIAutomationTextPattern,
+                                                             reinterpret_cast<void **>(&candidate.p));
+        if (SUCCEEDED(found) && candidate.p) {
+            edit.p = element.p;          // keep the element and its pattern alive
+            element.p = nullptr;
+            pattern.p = candidate.p;
+            candidate.p = nullptr;
+        }
+    }
+    if (!pattern.p) {
+        *error = QStringLiteral("no element with a text pattern among the %1 elements of the window").arg(count);
+        return false;
+    }
 
     // the caret is the selection, a range with no text
     ComPtr<IUIAutomationTextRangeArray> selection;
