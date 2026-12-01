@@ -32,7 +32,8 @@ From the root of the Qt 6.12.0 source (`qt-everywhere-src-6.12.0`):
 patch -p1 < QTBUG148651-qt-6.12.0.patch
 ```
 
-The `qwindows` plugin built from this tree is in the parent repository, `qt-qwindows`.
+The `src\` folder of this repository is Qt 6.12.0's source with this patch already applied, and `build_qwindows.bat`
+builds it.
 
 ## Status
 
