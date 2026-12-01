@@ -15,6 +15,8 @@ run_test.bat
 
 `build_test.bat` builds the patched plugin (debug) with `..\build_qwindows.bat debug`, then the test program (debug), and
 puts them in `test\bin`, with the Qt debug libraries and the patched plugin (`platforms\qwindowsd.dll` and its symbols).
+The plugin is rebuilt only when `out\debug\qwindowsd.dll` is missing, older than a plugin source file, or when you run
+`build_test.bat --clean`.
 
 `run_test.bat` runs the probe under cdb, the Windows debugger. Its results are printed, and kept in `test\logs`:
 

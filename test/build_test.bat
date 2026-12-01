@@ -2,9 +2,10 @@
 rem
 rem build_test.bat - builds the patched plugin (debug), then the test program (debug), and sets up test\bin
 rem
-rem   build_test
+rem   build_test [--clean]
 rem
-rem The plugin is built by ..\build_qwindows.bat debug.  winshell.bat must have been run in this window first.
+rem The plugin is built by ..\build_qwindows.bat debug only when out\debug\qwindowsd.dll is missing, older than the
+rem plugin sources, or --clean is given.  winshell.bat must have been run in this window first.
 rem Afterwards test\bin has test.exe, the Qt debug libraries (windeployqt --debug) and platforms\qwindowsd.dll, which
 rem is the patched plugin, with its debug symbols (qwindowsd.pdb).  run_test.bat runs it.
 rem
@@ -20,10 +21,21 @@ set "BIN=%HERE%\bin"
 set "QMAKE=%QTBIN%\qmake.exe"
 set "WINDEPLOYQT=%QTBIN%\windeployqt.exe"
 
+set "DLL=%HERE%\..\out\debug\qwindowsd.dll"
+set "PLUGIN_BUILD="
+if /i "%~1"=="--clean" set "PLUGIN_BUILD=1"
+if not defined PLUGIN_BUILD (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%\plugin_is_stale.ps1" -Dll "%DLL%" -Root "%HERE%\.." >nul
+  if errorlevel 1 set "PLUGIN_BUILD=1"
+)
 echo.
-echo ==== The patched plugin (debug)
-call "%HERE%\..\build_qwindows.bat" debug
-if errorlevel 1 goto failed
+if defined PLUGIN_BUILD (
+  echo ==== The patched plugin (debug): building it
+  call "%HERE%\..\build_qwindows.bat" debug
+  if errorlevel 1 goto failed
+) else (
+  echo ==== The patched plugin (debug): not rebuilt, it is newer than the sources - use --clean to rebuild it
+)
 
 echo.
 echo ==== The test program (debug)
