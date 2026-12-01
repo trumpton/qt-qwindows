@@ -63,7 +63,7 @@ if not defined SRC goto no_dll
 if not exist "%OUT%" mkdir "%OUT%"
 copy /y "%SRC%" "%OUT%\%DLLNAME%" >nul
 if errorlevel 1 goto failed
-rem the debug symbols, for cdb (test\build_test.bat and test\run_test.bat use them)
+rem the debug symbols, for cdb: the test scripts in test use them
 set "SRCPDB=%SRC:.dll=.pdb%"
 if exist "%SRCPDB%" copy /y "%SRCPDB%" "%OUT%\" >nul
 

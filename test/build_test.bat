@@ -30,11 +30,11 @@ if not defined PLUGIN_BUILD (
 )
 echo.
 if defined PLUGIN_BUILD (
-  echo ==== The patched plugin (debug): building it
+  echo ==== The patched plugin, debug: building it
   call "%HERE%\..\build_qwindows.bat" debug
   if errorlevel 1 goto failed
 ) else (
-  echo ==== The patched plugin (debug): not rebuilt, it is newer than the sources - use --clean to rebuild it
+  echo ==== The patched plugin, debug: not rebuilt, it is newer than the sources - use --clean to rebuild it
 )
 
 echo.
