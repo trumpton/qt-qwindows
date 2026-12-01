@@ -89,6 +89,7 @@ static int runProbe(QPlainTextEdit *editor)
 
     int uiaPass = 0, uiaFail = 0, uiaError = 0, ia2Pass = 0, ia2Fail = 0;
     int number = 0;
+    bool diagnosticsShown = false;
     for (QTextBlock block = editor->document()->begin(); block.isValid(); block = block.next()) {
         ++number;
         QTextCursor cursor(block);                       // the caret at the start of this line
@@ -103,7 +104,15 @@ static int runProbe(QPlainTextEdit *editor)
         QString uia, uiaReason;
         const bool uiaOk = uiaCaretLine(editor, &uia, &uiaReason);
         const bool uiaGood = uiaOk && lineOf(uia) == expected;
-        if (!uiaOk) ++uiaError; else if (uiaGood) ++uiaPass; else ++uiaFail;
+        if (!uiaOk) {
+            ++uiaError;
+            if (!diagnosticsShown) {                 // explain the first failure, once
+                diagnosticsShown = true;
+                logLine(QStringLiteral("UIA diagnostics, from the first failure:"));
+                for (const QString &d : uiaDiagnostics())
+                    logLine(QStringLiteral("  ") + d);
+            }
+        } else if (uiaGood) ++uiaPass; else ++uiaFail;
 
         QString ia2 = QStringLiteral("-");
         bool ia2Good = false;
