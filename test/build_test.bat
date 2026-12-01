@@ -25,7 +25,7 @@ set "DLL=%HERE%\..\out\debug\qwindowsd.dll"
 set "PLUGIN_BUILD="
 if /i "%~1"=="--clean" set "PLUGIN_BUILD=1"
 if not defined PLUGIN_BUILD (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%\plugin_is_stale.ps1" -Dll "%DLL%" -Root "%HERE%\.." >nul
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%\..\plugin_is_stale.ps1" -Dll "%DLL%" -Root "%HERE%\.." >nul
   if errorlevel 1 set "PLUGIN_BUILD=1"
 )
 echo.

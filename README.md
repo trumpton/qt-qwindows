@@ -76,7 +76,7 @@ Not yet done:
    Nothing else is kept. The build folder `build\` can be deleted at any time.
 
 In AccessibleApps, `doupdate` clones and updates this repository, as it does for Lib. `dobuild.bat` and `dodebugbuild.bat`
-build the plugin first when it is missing, or with `--clean`. After each `windeployqt` run they copy the plugin over Qt's own
+build the plugin first when it is missing, older than its sources, or with `--clean`. After each `windeployqt` run they copy the plugin over Qt's own
 (`dobuild` the release plugin into `bin`, `dodebugbuild` the debug plugin into `bin-debug`). `deploy.bat` copies the release
 plugin into the deploy tree. Nothing needs copying by hand.
 
