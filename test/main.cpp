@@ -21,6 +21,8 @@
 #include <QTextDocument>
 #include <QTextStream>
 #include <QThread>
+#include <QVBoxLayout>
+#include <QWidget>
 
 #include <cstdio>
 
@@ -154,12 +156,17 @@ int main(int argc, char *argv[])
 
     QAccessible::setActive(true);
 
-    QPlainTextEdit editor;
-    editor.setWindowTitle(QStringLiteral("QT-QWINDOWS test - QTBUG-148651"));
-    editor.setPlainText(testLines().join(QLatin1Char('\n')) + QLatin1Char('\n'));
-    editor.resize(720, 520);
-    editor.show();
-    editor.setFocus();
+    // The text box is inside a window, as it is in the applications.  On its own it would be a top-level window, and
+    // Qt gives a top-level widget the Window role, not the text role, so UI Automation would not see a text box.
+    QWidget host;
+    host.setWindowTitle(QStringLiteral("QT-QWINDOWS test - QTBUG-148651"));
+    QPlainTextEdit *editor = new QPlainTextEdit(&host);
+    editor->setPlainText(testLines().join(QLatin1Char('\n')) + QLatin1Char('\n'));
+    QVBoxLayout *layout = new QVBoxLayout(&host);
+    layout->addWidget(editor);
+    host.resize(720, 520);
+    host.show();
+    editor->setFocus();
 
     if (!probe)
         return app.exec();
@@ -175,7 +182,7 @@ int main(int argc, char *argv[])
     logLine(platformPluginInfo());
     logLine(QStringLiteral("text: %1 lines, and the document has one more, empty, line at the end")
             .arg(testLines().size()));
-    const int failures = runProbe(&editor);
+    const int failures = runProbe(editor);
     logLine(QStringLiteral("exit code %1").arg(failures ? 1 : 0));
     logFile.close();
     return failures ? 1 : 0;
