@@ -78,9 +78,9 @@ bool uiaCaretLine(QWidget *textBox, QString *line, QString *error)
     ComPtr<IUIAutomationTextRangeArray> selection;
     hr = pattern.p->GetSelection(&selection.p);
     if (FAILED(hr) || !selection.p) { *error = hresultError("GetSelection", hr); return false; }
-    int count = 0;
-    selection.p->get_Length(&count);
-    if (count < 1) { *error = QStringLiteral("the selection is empty, so there is no caret"); return false; }
+    int selectionCount = 0;
+    selection.p->get_Length(&selectionCount);
+    if (selectionCount < 1) { *error = QStringLiteral("the selection is empty, so there is no caret"); return false; }
 
     ComPtr<IUIAutomationTextRange> caret;
     hr = selection.p->GetElement(0, &caret.p);
