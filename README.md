@@ -10,10 +10,11 @@ QTBUG-148651: with the caret on a blank line in a plain text box, Qt's Windows U
 line. NVDA, through a braille display, then shows the line before. The bug report is at
 https://qt-project.atlassian.net/browse/QTBUG-148651.
 
-The fix changes one file, `src\uiautomation\qwindowsuiatextrangeprovider.cpp`. It is used only by an object that has the
-property `QTBUG148651Fix` set to true. The AccessibleApps Lib module sets that property on `ATextEdit` when
-`QTBUG148651FIX` is defined. Every other accessibility object keeps Qt's own code. The property test is kept until the
-fix has been tested on the other controls. The patch in `patches\` shows the change exactly.
+The fix changes one file, `src\uiautomation\qwindowsuiatextrangeprovider.cpp`: the line unit of every text control now uses
+the fixed calculation. The patch in `patches\` shows the change exactly.
+
+The `test\` folder has a small `QPlainTextEdit` test program that uses this plugin. It checks the line for every caret
+position, through UI Automation, the same route NVDA uses, and prints the result. See `test\README.md`.
 
 ## What is in this repository
 
@@ -26,6 +27,7 @@ fix has been tested on the other controls. The patch in `patches\` shows the cha
 | `cursors.qrc`, `openglblacklists.qrc` | The plugin's resources. They are two files because the code uses `Q_INIT_RESOURCE(cursors)` and `Q_INIT_RESOURCE(openglblacklists)`. |
 | `build_qwindows.bat` | Builds the plugin from the command line. |
 | `patches\` | The fix as a patch against Qt 6.12.0, for Qt to apply to its own source. See `patches\README.md`. |
+| `test\` | A `QPlainTextEdit` test program that uses the plugin, with a probe of the caret line at every line of the text. See `test\README.md`. |
 
 ## Requirements
 
@@ -66,8 +68,7 @@ folders, over Qt's own plugin. Nothing needs copying by hand.
 ## Passing the fix back to Qt
 
 `patches\QTBUG148651-qt-6.12.0.patch` is the complete change, against Qt 6.12.0's `qtbase`. Apply it from the Qt source root
-with `patch -p1`. The property test in it can be removed once the fix has been tested on other controls, so that the fix
-applies to every text control.
+with `patch -p1`.
 
 ## Licence
 

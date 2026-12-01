@@ -1,2 +1,6 @@
 build/
 out/
+
+# The test program's build and output (test\build, test\bin, test\logs)
+bin/
+logs/

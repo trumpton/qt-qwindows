@@ -1,0 +1,7 @@
+.echo QTBUG-148651 test: cdb commands loaded
+bu qwindowsd!QWindowsUiaTextRangeProvider::ExpandToEnclosingUnit ".echo ExpandToEnclosingUnit (debug plugin), TextUnit in rdx; r rdx; k 5; g"
+bu qwindows!QWindowsUiaTextRangeProvider::ExpandToEnclosingUnit ".echo ExpandToEnclosingUnit (release plugin), TextUnit in rdx; r rdx; k 5; g"
+sxe -c ".echo ACCESS VIOLATION - stack follows; .exr -1; k 40; q" av
+g
+.echo test program has finished
+q

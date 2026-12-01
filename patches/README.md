@@ -18,8 +18,7 @@ With the caret on a blank line, the range is the line before plus the blank line
 ## The patch
 
 `QTBUG148651-qt-6.12.0.patch` is made against Qt 6.12.0's `qtbase`, and adds one branch for `TextUnit_Line`. The branch is
-used only when the object has the property `QTBUG148651Fix` set to true, so every other accessibility object keeps Qt's
-original code.
+used for every text control, so the same calculation applies to all of them.
 
 The branch finds the line from the nearest line break on each side of the caret. That gives the right range for any number of
 blank lines, a caret after a final line break (the empty line that follows it, as an empty range), and empty text.
