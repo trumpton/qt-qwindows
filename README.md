@@ -23,13 +23,16 @@ Test results are in `evidence\`.
   pass. The test covers blank lines first in the text, after one, two and four lines, after eighty lines, and at the end
   of the document. See `evidence\2026-12-01-probe-pass-1\summary.md`.
 - **By hand, on a braille display:** with the test window (`test\run_test.bat --window`), blank lines show as blank.
+- **EasyNotepad, installed bundle, 2026-12-02:** fixed by hand, with a braille display. No other widget breakage was seen. See
+  `evidence\2026-12-02-easynotepad-installed\summary.md`.
 
 Not yet done:
 
 - **No baseline.** The probe has not yet been run against Qt's own plugin, to show it fails on the same blank lines. That
   is needed before the test can be relied on to detect the bug.
-- **EasyNotepad and ContactManager** have not been rechecked since the fix stopped depending on the `ATextEdit` property.
-  The property is no longer used by the plugin. The define in Lib's `atextedit.h` has no effect now.
+- **ContactManager** has not been checked with the installed bundle. The fix no longer depends on the `ATextEdit` property,
+  so the define in Lib's `atextedit.h` has no effect now.
+- **Other widgets** were checked by hand only, and no breakage was seen. They have not been tested systematically.
 - **Tested only** with Qt 6.12.0, MSVC 2022, 64-bit. The plugin uses Qt's private APIs, so rebuild it for any other Qt version.
 - **Two messages** in the probe log are not explained: a first-chance exception at start-up (`8001010d`), and OLEAUT32
   `Library not registered` on each UI Automation call. Neither stops the run or changes the results.

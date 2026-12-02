@@ -15,3 +15,4 @@ To add a run, run `test\run_test.bat` on the test machine, then run `test\save_e
 | Folder | Date | Result | Plugin |
 |---|---|---|---|
 | `2026-12-01-probe-pass-1` | 2026-12-01 | UIA 96 PASS, IA2 96 PASS | patched `qwindowsd.dll`, Qt 6.12.0 |
+| `2026-12-02-easynotepad-installed` | 2026-12-02 | EasyNotepad fixed by hand, with a braille display | patched `qwindows.dll` in the installed bundle, Qt 6.12.0 |
